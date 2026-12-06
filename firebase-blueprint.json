@@ -1,0 +1,209 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified administrator record for portfolio management",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Portfolio hero profile, contact info, and summary metrics",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameBn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 30 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "educationBn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "educationEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "heroHeadlineBn": { "type": "string", "minLength": 4, "maxLength": 220 },
+        "heroHeadlineEn": { "type": "string", "minLength": 4, "maxLength": 220 },
+        "heroLeadBn": { "type": "string", "minLength": 10, "maxLength": 700 },
+        "heroLeadEn": { "type": "string", "minLength": 10, "maxLength": 700 },
+        "experienceYears": { "type": "number" },
+        "completedProjects": { "type": "number" },
+        "onTimeRate": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "nameBn",
+        "phone",
+        "email",
+        "educationBn",
+        "educationEn",
+        "heroHeadlineBn",
+        "heroHeadlineEn",
+        "heroLeadBn",
+        "heroLeadEn",
+        "experienceYears",
+        "completedProjects",
+        "onTimeRate",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Civil engineering portfolio case study",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 24, "pattern": "^[A-Za-z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["residential", "commercial", "cad"] },
+        "blueprintVariant": { "type": "string", "enum": ["floorplan", "elevation", "foundation", "commercial", "rebar"] },
+        "titleBn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "locationBn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "locationEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "area": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 12 },
+        "durationBn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "durationEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "summaryBn": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "summaryEn": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "challengeBn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "challengeEn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "solutionBn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "solutionEn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "spec1LabelBn": { "type": "string", "maxLength": 80 },
+        "spec1LabelEn": { "type": "string", "maxLength": 80 },
+        "spec1Value": { "type": "string", "maxLength": 80 },
+        "spec2LabelBn": { "type": "string", "maxLength": 80 },
+        "spec2LabelEn": { "type": "string", "maxLength": 80 },
+        "spec2Value": { "type": "string", "maxLength": 80 },
+        "deliverablesBn": { "type": "array" },
+        "deliverablesEn": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "category",
+        "blueprintVariant",
+        "titleBn",
+        "titleEn",
+        "locationBn",
+        "locationEn",
+        "area",
+        "year",
+        "durationBn",
+        "durationEn",
+        "summaryBn",
+        "summaryEn",
+        "challengeBn",
+        "challengeEn",
+        "solutionBn",
+        "solutionEn",
+        "spec1LabelBn",
+        "spec1LabelEn",
+        "spec1Value",
+        "spec2LabelBn",
+        "spec2LabelEn",
+        "spec2Value",
+        "deliverablesBn",
+        "deliverablesEn",
+        "featured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Civil engineering service offering",
+      "type": "object",
+      "properties": {
+        "indexLabel": { "type": "string", "minLength": 2, "maxLength": 12 },
+        "blueprintType": { "type": "string", "enum": ["cad", "boq", "site", "elevation"] },
+        "titleBn": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "subtitleBn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "subtitleEn": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "descriptionBn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "descriptionEn": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "deliverablesBn": { "type": "array" },
+        "deliverablesEn": { "type": "array" },
+        "turnaroundBn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "turnaroundEn": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "indexLabel",
+        "blueprintType",
+        "titleBn",
+        "titleEn",
+        "subtitleBn",
+        "subtitleEn",
+        "descriptionBn",
+        "descriptionEn",
+        "deliverablesBn",
+        "deliverablesEn",
+        "turnaroundBn",
+        "turnaroundEn",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Client project consultation inquiry submitted from the portfolio estimator",
+      "type": "object",
+      "properties": {
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clientContact": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "buildingType": { "type": "string", "enum": ["residential", "commercial", "renovation", "boq_only"] },
+        "areaSqFt": { "type": "number" },
+        "selectedScopes": { "type": "array" },
+        "estimatedTurnaround": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "projectMessage": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["new", "contacted", "quoted", "archived"] },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "clientName",
+        "clientContact",
+        "buildingType",
+        "areaSqFt",
+        "selectedScopes",
+        "estimatedTurnaround",
+        "projectMessage",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin access registry"
+    },
+    "/site_profile/{profileId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Public portfolio configuration and profile summary"
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Publicly visible engineering projects managed by admin"
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Publicly visible engineering services managed by admin"
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Private client inquiries readable and manageable only by admin"
+    }
+  }
+}

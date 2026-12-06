@@ -1,0 +1,224 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'rumykhan1982@gmail.com' ||
+        request.auth.token.email == 'rayanrashedkhan@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+        'name', 'nameBn', 'phone', 'email', 'educationBn', 'educationEn',
+        'heroHeadlineBn', 'heroHeadlineEn', 'heroLeadBn', 'heroLeadEn',
+        'experienceYears', 'completedProjects', 'onTimeRate', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'name', 'nameBn', 'phone', 'email', 'educationBn', 'educationEn',
+        'heroHeadlineBn', 'heroHeadlineEn', 'heroLeadBn', 'heroLeadEn',
+        'experienceYears', 'completedProjects', 'onTimeRate', 'updatedAt'
+      ]) &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      data.nameBn is string && data.nameBn.size() >= 2 && data.nameBn.size() <= 120 &&
+      data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 30 &&
+      data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+      data.educationBn is string && data.educationBn.size() >= 2 && data.educationBn.size() <= 200 &&
+      data.educationEn is string && data.educationEn.size() >= 2 && data.educationEn.size() <= 200 &&
+      data.heroHeadlineBn is string && data.heroHeadlineBn.size() >= 4 && data.heroHeadlineBn.size() <= 220 &&
+      data.heroHeadlineEn is string && data.heroHeadlineEn.size() >= 4 && data.heroHeadlineEn.size() <= 220 &&
+      data.heroLeadBn is string && data.heroLeadBn.size() >= 10 && data.heroLeadBn.size() <= 700 &&
+      data.heroLeadEn is string && data.heroLeadEn.size() >= 10 && data.heroLeadEn.size() <= 700 &&
+      data.experienceYears is number && data.experienceYears >= 0 && data.experienceYears <= 99 &&
+      data.completedProjects is number && data.completedProjects >= 0 && data.completedProjects <= 9999 &&
+      data.onTimeRate is number && data.onTimeRate >= 0 && data.onTimeRate <= 100 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+        'code', 'category', 'blueprintVariant', 'titleBn', 'titleEn',
+        'locationBn', 'locationEn', 'area', 'year', 'durationBn', 'durationEn',
+        'summaryBn', 'summaryEn', 'challengeBn', 'challengeEn',
+        'solutionBn', 'solutionEn', 'spec1LabelBn', 'spec1LabelEn', 'spec1Value',
+        'spec2LabelBn', 'spec2LabelEn', 'spec2Value',
+        'deliverablesBn', 'deliverablesEn', 'featured', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'code', 'category', 'blueprintVariant', 'titleBn', 'titleEn',
+        'locationBn', 'locationEn', 'area', 'year', 'durationBn', 'durationEn',
+        'summaryBn', 'summaryEn', 'challengeBn', 'challengeEn',
+        'solutionBn', 'solutionEn', 'spec1LabelBn', 'spec1LabelEn', 'spec1Value',
+        'spec2LabelBn', 'spec2LabelEn', 'spec2Value',
+        'deliverablesBn', 'deliverablesEn', 'featured', 'createdAt', 'updatedAt'
+      ]) &&
+      data.code is string && data.code.size() >= 2 && data.code.size() <= 24 && data.code.matches('^[A-Za-z0-9_\\-]+$') &&
+      data.category in ['residential', 'commercial', 'cad'] &&
+      data.blueprintVariant in ['floorplan', 'elevation', 'foundation', 'commercial', 'rebar'] &&
+      data.titleBn is string && data.titleBn.size() >= 2 && data.titleBn.size() <= 200 &&
+      data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 200 &&
+      data.locationBn is string && data.locationBn.size() >= 2 && data.locationBn.size() <= 120 &&
+      data.locationEn is string && data.locationEn.size() >= 2 && data.locationEn.size() <= 120 &&
+      data.area is string && data.area.size() >= 2 && data.area.size() <= 60 &&
+      data.year is string && data.year.size() >= 4 && data.year.size() <= 12 &&
+      data.durationBn is string && data.durationBn.size() >= 2 && data.durationBn.size() <= 120 &&
+      data.durationEn is string && data.durationEn.size() >= 2 && data.durationEn.size() <= 120 &&
+      data.summaryBn is string && data.summaryBn.size() >= 5 && data.summaryBn.size() <= 500 &&
+      data.summaryEn is string && data.summaryEn.size() >= 5 && data.summaryEn.size() <= 500 &&
+      data.challengeBn is string && data.challengeBn.size() >= 5 && data.challengeBn.size() <= 600 &&
+      data.challengeEn is string && data.challengeEn.size() >= 5 && data.challengeEn.size() <= 600 &&
+      data.solutionBn is string && data.solutionBn.size() >= 5 && data.solutionBn.size() <= 600 &&
+      data.solutionEn is string && data.solutionEn.size() >= 5 && data.solutionEn.size() <= 600 &&
+      data.spec1LabelBn is string && data.spec1LabelBn.size() <= 80 &&
+      data.spec1LabelEn is string && data.spec1LabelEn.size() <= 80 &&
+      data.spec1Value is string && data.spec1Value.size() <= 80 &&
+      data.spec2LabelBn is string && data.spec2LabelBn.size() <= 80 &&
+      data.spec2LabelEn is string && data.spec2LabelEn.size() <= 80 &&
+      data.spec2Value is string && data.spec2Value.size() <= 80 &&
+      data.deliverablesBn is list && data.deliverablesBn.size() >= 1 && data.deliverablesBn.size() <= 6 && data.deliverablesBn[0] is string &&
+      data.deliverablesEn is list && data.deliverablesEn.size() >= 1 && data.deliverablesEn.size() <= 6 && data.deliverablesEn[0] is string &&
+      data.featured is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+        'indexLabel', 'blueprintType', 'titleBn', 'titleEn',
+        'subtitleBn', 'subtitleEn', 'descriptionBn', 'descriptionEn',
+        'deliverablesBn', 'deliverablesEn', 'turnaroundBn', 'turnaroundEn',
+        'sortOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'indexLabel', 'blueprintType', 'titleBn', 'titleEn',
+        'subtitleBn', 'subtitleEn', 'descriptionBn', 'descriptionEn',
+        'deliverablesBn', 'deliverablesEn', 'turnaroundBn', 'turnaroundEn',
+        'sortOrder', 'createdAt', 'updatedAt'
+      ]) &&
+      data.indexLabel is string && data.indexLabel.size() >= 2 && data.indexLabel.size() <= 12 &&
+      data.blueprintType in ['cad', 'boq', 'site', 'elevation'] &&
+      data.titleBn is string && data.titleBn.size() >= 2 && data.titleBn.size() <= 180 &&
+      data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 180 &&
+      data.subtitleBn is string && data.subtitleBn.size() >= 2 && data.subtitleBn.size() <= 200 &&
+      data.subtitleEn is string && data.subtitleEn.size() >= 2 && data.subtitleEn.size() <= 200 &&
+      data.descriptionBn is string && data.descriptionBn.size() >= 5 && data.descriptionBn.size() <= 600 &&
+      data.descriptionEn is string && data.descriptionEn.size() >= 5 && data.descriptionEn.size() <= 600 &&
+      data.deliverablesBn is list && data.deliverablesBn.size() >= 1 && data.deliverablesBn.size() <= 6 && data.deliverablesBn[0] is string &&
+      data.deliverablesEn is list && data.deliverablesEn.size() >= 1 && data.deliverablesEn.size() <= 6 && data.deliverablesEn[0] is string &&
+      data.turnaroundBn is string && data.turnaroundBn.size() >= 2 && data.turnaroundBn.size() <= 80 &&
+      data.turnaroundEn is string && data.turnaroundEn.size() >= 2 && data.turnaroundEn.size() <= 80 &&
+      data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 100 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+        'clientName', 'clientContact', 'buildingType', 'areaSqFt',
+        'selectedScopes', 'estimatedTurnaround', 'projectMessage',
+        'status', 'adminNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'clientName', 'clientContact', 'buildingType', 'areaSqFt',
+        'selectedScopes', 'estimatedTurnaround', 'projectMessage',
+        'status', 'adminNotes', 'createdAt', 'updatedAt'
+      ]) &&
+      data.clientName is string && data.clientName.size() >= 2 && data.clientName.size() <= 120 &&
+      data.clientContact is string && data.clientContact.size() >= 5 && data.clientContact.size() <= 160 &&
+      data.buildingType in ['residential', 'commercial', 'renovation', 'boq_only'] &&
+      data.areaSqFt is number && data.areaSqFt >= 100 && data.areaSqFt <= 100000 &&
+      data.selectedScopes is list && data.selectedScopes.size() >= 1 && data.selectedScopes.size() <= 6 && data.selectedScopes[0] is string &&
+      data.estimatedTurnaround is string && data.estimatedTurnaround.size() >= 2 && data.estimatedTurnaround.size() <= 60 &&
+      data.projectMessage is string && data.projectMessage.size() <= 1200 &&
+      data.status in ['new', 'contacted', 'quoted', 'archived'] &&
+      data.adminNotes is string && data.adminNotes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    // Admins collection (Admin-only)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid) && isValidAdminDoc(incoming()) && isAdmin() && incoming().createdAt == request.time;
+      allow update: if isValidId(adminUid) && isValidAdminDoc(incoming()) && isAdmin() && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    // Public portfolio profile document ('main')
+    match /site_profile/{profileId} {
+      allow get: if isValidId(profileId) && profileId == 'main';
+      allow list: if isAdmin();
+      allow create: if isValidId(profileId) && profileId == 'main' && isValidSiteProfile(incoming()) && isAdmin() && incoming().updatedAt == request.time;
+      allow update: if isValidId(profileId) && profileId == 'main' && isValidSiteProfile(incoming()) && isAdmin() && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Publicly viewable portfolio projects, Admin-only mutations
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId);
+      allow list: if true;
+      allow create: if isValidId(projectId) && isValidProject(incoming()) && isAdmin() && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(projectId) && isValidProject(incoming()) && isAdmin() && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(projectId) && isAdmin();
+    }
+
+    // Publicly viewable services, Admin-only mutations
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isValidService(incoming()) && isAdmin() && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(serviceId) && isValidService(incoming()) && isAdmin() && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time;
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Client inquiries: Public visitors can submit validated 'new' inquiries; ONLY Admin can read/list/update/delete PII
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(inquiryId) && isValidInquiry(incoming()) && incoming().status == 'new' && incoming().adminNotes == '' && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isValidId(inquiryId) && isValidInquiry(incoming()) && isAdmin() && incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(inquiryId) && isAdmin();
+    }
+
+    // Connection check document for startup testConnection()
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+    }
+  }
+}
